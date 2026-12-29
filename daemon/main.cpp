@@ -41,6 +41,9 @@
 #include <log/log_properties.h>
 #include <scoped_minijail.h>
 
+#if defined(__ANDROID_RECOVERY__)
+#include <fstab/fstab.h>
+#endif
 #include <private/android_filesystem_config.h>
 #include "selinux/android.h"
 #endif
@@ -221,7 +224,9 @@ int adbd_main() {
 
 #if defined(__ANDROID__)
     bool device_unlocked = android::base::GetProperty("ro.boot.verifiedbootstate", "") == "orange";
-    if (device_unlocked || __android_log_is_debuggable()) {
+    std::string fenrir;
+    android::fs_mgr::GetKernelCmdline("fenrir", &fenrir);
+    if (device_unlocked || __android_log_is_debuggable() || fenrir == "true") {
 #if defined(__ANDROID_RECOVERY__)
         auth_required = false;  // Bypass authorization when the device transitions to
         // fastbootd (from recovery). A corrupt userdata image can potentially

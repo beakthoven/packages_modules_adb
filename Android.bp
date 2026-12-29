@@ -869,6 +869,7 @@ cc_binary {
         android: {
             static_libs: [
                 "android_adbdauth_flags_cc_lib",
+                "libfstab",
             ],
         },
     },
